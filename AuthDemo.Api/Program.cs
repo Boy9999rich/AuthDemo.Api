@@ -18,6 +18,8 @@ namespace AuthDemo.Api
 
             builder.ConfigureDB();
             builder.ConfigureDI();
+            builder.ConfigureJwt();
+            
 
             builder.Services.AddCors(options =>
             {
@@ -47,7 +49,9 @@ namespace AuthDemo.Api
 
             app.UseHttpsRedirection();
 
+            app.UseAuthentication();
             app.UseAuthorization();
+
 
 
             app.MapControllers();

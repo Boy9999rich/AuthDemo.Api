@@ -23,17 +23,33 @@ namespace AuthDemo.Infrastructure.Services
             _jwtService = jwtService;
         }
 
-        public async Task<string> LoginAsync(LoginDto dto)
+        public async Task<LoginResponseDto> LoginAsync(LoginDto dto)
         {
-            var hash = Hash(dto.Password);
-
             var user = await _context.Users
-                .FirstOrDefaultAsync(x => x.Email == dto.Email && x.PasswordHash == hash);
+        .FirstOrDefaultAsync(x => x.Email == dto.Email);
 
             if (user == null)
                 throw new Exception("Invalid credentials");
 
-            return _jwtService.GenerateToken(user);
+            // password verify shu yerda
+
+            var accessToken = _jwtService.GenerateToken(user);
+
+            var refreshToken = new RefreshToken
+            {
+                Token = RefreshTokenGenerator.Generate(),
+                UserId = user.Id,
+                ExpiresAt = DateTime.UtcNow.AddDays(7)
+            };
+
+            _context.RefreshTokens.Add(refreshToken);
+            await _context.SaveChangesAsync();
+
+            return new LoginResponseDto
+            {
+                AccessToken = accessToken,
+                RefreshToken = refreshToken.Token
+            };
         }
 
         public async Task RegisterAsync(RegisterDto dto)

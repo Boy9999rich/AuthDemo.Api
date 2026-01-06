@@ -6,5 +6,9 @@
         public string FullName { get; set; } = null!;
         public string Email { get; set; } = null!;
         public string PasswordHash { get; set; } = null!;
+
+        public ICollection<RefreshToken> RefreshTokens { get; set; }
+        = new List<RefreshToken>();
+
     }
 }
